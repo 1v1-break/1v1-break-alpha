@@ -19,7 +19,9 @@
     if (!urls.has(n.key) && bytes[packOf(n)]) { const [o, l] = IDX[n.f][n.rel]; urls.set(n.key, URL.createObjectURL(new Blob([new Uint8Array(bytes[packOf(n)], o, l)], { type: 'image/png' }))); }
     return urls.get(n.key) || null;
   };
-  const resolve = n => have(n) ? Promise.resolve(have(n)) : pack(packOf(n)).then(() => have(n));
+  const COMMON = ["aura","chainobj","clashes","shared"];
+  const bring = p => p === 'menu' || COMMON.includes(p) ? pack(p) : Promise.all([pack(p), ...COMMON.map(c => pack(c).catch(() => {}))]);
+  const resolve = n => have(n) ? Promise.resolve(have(n)) : bring(packOf(n)).then(() => have(n));
   const D = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   const apply = (img, v) => {
     const n = norm(v), t = {}; token.set(img, t);
@@ -4347,6 +4349,7 @@ const BOT_ROSTER = [{"id":55,"name":"Bot56","moves":"blockHeavy","chainStyle":"l
     breakUp: [[0.35, 5], [0.65, 10], [0.88, 14]] };
   Object.entries(AURA.colour).forEach(([k, c]) => AURA.levels.forEach(l => { MOVE_ART[k].charged['aura' + l] = { folder: `../aura/${c}-${l}`, frames: 8, first: 0, w: 160, h: 192 }; }));
   const CLASH_STEP = 90, CLASH_BURST = { frames: 7, w: 96, h: 96 }, BURSTS = {};
+  const warmClash = (a, b) => { const [x, y] = [a, b].map(k => CLASH[k] && CLASH[k].colour); return x && y ? Promise.all([burstFrames(x, y), burstFrames(y, x)]).catch(() => {}) : null; };
   const burstFrames = (l, r) => BURSTS[l + r] || (BURSTS[l + r] = Promise.all(range(0, CLASH_BURST.frames - 1).map(i => loadPic(`art/clashes/burst-${l}-${r}/${String(i).padStart(2, '0')}.png`))));
   const frameMs = (A, f) => (A.over && A.over[f]) || A.ms;
   const timeTo = (A, seq, j, pace = 1) => { let s = 0; for (let i = 0; i < j && i < seq.length; i++) s += frameMs(A, seq[i]) * pace; return s; };
@@ -6478,7 +6481,7 @@ const BOT_ROSTER = [{"id":55,"name":"Bot56","moves":"blockHeavy","chainStyle":"l
     leaveMatch();
     const my = loading = ++nav; screen = 'match'; document.body.dataset.screen = screen;
     const stage = opts.stage || STAGES[Math.floor(Math.random() * STAGES.length)];
-    await withLoading(Promise.all([loadArt(mine), loadArt(theirs), musicBack([mine, theirs])]), my, { pair: [mine, theirs], stage });
+    await withLoading(Promise.all([loadArt(mine), loadArt(theirs), warmClash(mine, theirs), musicBack([mine, theirs])]), my, { pair: [mine, theirs], stage });
     if (nav !== my) return;
     loading = 0;
     const bot = pickBot();
@@ -9302,7 +9305,7 @@ const BOT_ROSTER = [{"id":55,"name":"Bot56","moves":"blockHeavy","chainStyle":"l
     tutorial: { start: () => TUT.start(), skip: () => TUT.skip(), offer: force => TUT.offer(force), get step() { return TUT.step; }, get beat() { return TUT.beat; }, get seen() { return TUT.seen; }, get done() { return TUT.done; }, targets: () => TUT.targets(), forget: () => TUT.forget(), lessons: TUT.LESSONS },
     test: {
       objective, whyNotChain, fireGem, duelOutcome, attackFirst, playEvents, setMode, stageGem, renderGauges, cleanDuel(on) { CLEAN_DUEL.on = !!on; const a = one('#arena'); if (a) a.classList.toggle('clean', !!on); }, drawsOf, end: r => showEnd(r),
-      rim: RIM, charSound: CHAR_SOUND, sounds: HAVE_SFX ? SFX.SOUNDS : null, mix: MIX, modes: MODES, dash: DASH, torsoFront: TORSO_FRONT, art: ART, moveArt: MOVE_ART, freeze: FREEZE, loadArt, hitAt, hitFeel: HIT_FEEL, still(on) { calmForced = !!on; }, counter: COUNTER, frameMs, clashPlan,
+      rim: RIM, charSound: CHAR_SOUND, sounds: HAVE_SFX ? SFX.SOUNDS : null, mix: MIX, modes: MODES, dash: DASH, torsoFront: TORSO_FRONT, art: ART, moveArt: MOVE_ART, freeze: FREEZE, loadArt, hitAt, hitFeel: HIT_FEEL, bursts: () => Object.keys(BURSTS), still(on) { calmForced = !!on; }, counter: COUNTER, frameMs, clashPlan,
       get speed() { return speed; },
       menu: showStart,
       card: (n, o) => card(n, o), cardArt: () => loadCardArt().then(() => CARD_ART.ready), bannerLoaded: k => !!READY_BANNER[k] && READY_BANNER[k].every(i => i.complete && i.naturalWidth > 0),
