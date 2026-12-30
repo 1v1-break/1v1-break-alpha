@@ -3604,7 +3604,7 @@ const BOT_ROSTER = [{"id":55,"name":"Bot56","moves":"blockHeavy","chainStyle":"l
   }
   const { makeBots, botAnswer } = BOTS;
   const ROSTER = ['swordsman', 'archer', 'mage', 'paladin', 'demon', 'vampire', 'cavalryman', 'gunner'];
-  const PLAYABLE = ['swordsman', 'archer', 'mage', 'paladin', 'demon', 'vampire'];
+  const PLAYABLE = ['swordsman', 'archer', 'mage', 'paladin', 'demon', 'vampire', 'cavalryman'];
   const isLocked = k => !PLAYABLE.includes(k);
   const ACTIONS = ['standing', 'attacking', 'blocking', 'hurt'];
   const MOVES = ['basic', 'heavy', 'block'];
@@ -6420,7 +6420,10 @@ const BOT_ROSTER = [{"id":55,"name":"Bot56","moves":"blockHeavy","chainStyle":"l
     'mage-paladin': 'Once they teamed up to slay the most evil one. Now they fight.', 'mage-demon': 'He delivered the defective; now she will deliver his death.', 'mage-vampire': 'She slew her beloved; now she wants to crush her magic.',
     'paladin-demon': 'He once was what he wants to be.', 'paladin-vampire': 'He slew her beloved; now she wants to slay him.', 'demon-vampire': 'Servant and master must fight.',
     'swordsman-swordsman': 'He must overcome himself to be worthy of his post.', 'archer-archer': 'If she can overcome herself, she can keep her land safe.', 'mage-mage': 'Only defeating the greatest mage can satisfy the greatest mage.',
-    'paladin-paladin': 'He hates how he looks, but he will not run away.', 'demon-demon': 'He likes how he looks, but hates that he must fight it.', 'vampire-vampire': 'She refuses to lose anything again.' };
+    'paladin-paladin': 'He hates how he looks, but he will not run away.', 'demon-demon': 'He likes how he looks, but hates that he must fight it.', 'vampire-vampire': 'She refuses to lose anything again.',
+    'swordsman-cavalryman': 'A knight on the ground faces the knight in the sky.', 'archer-cavalryman': 'Her home is the forest, and hers is the sky.', 'mage-cavalryman': 'Everyone fears her magic, but the pegasus knight never runs from a fight.',
+    'paladin-cavalryman': 'A legend faces a new hero.', 'demon-cavalryman': 'He hides his wings; she stretches hers.', 'vampire-cavalryman': 'One brings fear from above; the other petrifies with a single gaze.',
+    'cavalryman-cavalryman': 'She is too proud to share the sky with another.' };
   const matchupOf = (a, b) => { const k = [a, b].sort((x, y) => ROSTER.indexOf(x) - ROSTER.indexOf(y)).join('-'); return MATCHUP[k] ? k : null; };
   const warmVoice = name => { try { const a = new Audio(); a.preload = 'auto'; a.src = `art/voice/${name}.mp3`; } catch (e) {   } };
   async function duelIntro(token) {
